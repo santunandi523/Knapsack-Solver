@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>0/1 Knapsack Solver — DP Visualizer</title>
+  <meta name="description" content="Interactive 0/1 Knapsack problem solver using Dynamic Programming. Add items with weights and values to find the optimal selection within your weight capacity." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-badge">Dynamic Programming</div>
+      <h1 class="header-title">
+        <span class="accent">0/1</span> Knapsack Solver
+      </h1>
+      <p class="header-subtitle">Find the maximum value you can carry without exceeding the weight limit using the classic DP approach.</p>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+
+      <!-- LEFT PANEL: Inputs -->
+      <div class="panel panel-left">
+
+        <!-- Capacity Input -->
+        <div class="card capacity-card">
+          <div class="card-header">
+            <span class="card-icon">🎒</span>
+            <h2 class="card-title">Knapsack Capacity</h2>
+          </div>
+          <div class="input-group">
+            <label for="capacity-input" class="input-label">Maximum Weight Capacity</label>
+            <div class="input-wrapper">
+              <input id="capacity-input" type="number" min="1" max="1000" value="50" class="input-field" placeholder="e.g. 50" />
+              <span class="input-unit">kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Item -->
+        <div class="card add-card">
+          <div class="card-header">
+            <span class="card-icon">➕</span>
+            <h2 class="card-title">Add Item</h2>
+          </div>
+          <div class="input-row">
+            <div class="input-group">
+              <label for="item-name" class="input-label">Item Name</label>
+              <input id="item-name" type="text" class="input-field" placeholder="e.g. Laptop" maxlength="20" />
+            </div>
+          </div>
+          <div class="input-row two-col">
+            <div class="input-group">
+              <label for="item-weight" class="input-label">Weight (kg)</label>
+              <input id="item-weight" type="number" min="1" max="999" class="input-field" placeholder="e.g. 10" />
+            </div>
+            <div class="input-group">
+              <label for="item-value" class="input-label">Value (₹)</label>
+              <input id="item-value" type="number" min="1" max="99999" class="input-field" placeholder="e.g. 500" />
+            </div>
+          </div>
+          <button id="add-btn" class="btn btn-add">
+            <span class="btn-icon">+</span> Add Item
+          </button>
+        </div>
+
+        <!-- Items List -->
+        <div class="card items-card">
+          <div class="card-header">
+            <span class="card-icon">📦</span>
+            <h2 class="card-title">Items <span id="item-count" class="count-badge">0</span></h2>
+            <button id="clear-btn" class="btn-ghost" title="Clear all items">Clear All</button>
+          </div>
+          <div id="items-list" class="items-list">
+            <div class="empty-state" id="empty-state">
+              <div class="empty-icon">📭</div>
+              <p>No items added yet.<br/>Start by adding items above.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Solve Button -->
+        <button id="solve-btn" class="btn btn-solve" disabled>
+          <span class="solve-icon">⚡</span>
+          Solve Knapsack
+        </button>
+      </div>
+
+      <!-- RIGHT PANEL: Results -->
+      <div class="panel panel-right">
+
+        <!-- Stats Row -->
+        <div class="stats-row" id="stats-row">
+          <div class="stat-card" id="stat-max-value">
+            <div class="stat-label">Max Value</div>
+            <div class="stat-value accent-green">—</div>
+            <div class="stat-sub">₹ optimum</div>
+          </div>
+          <div class="stat-card" id="stat-weight-used">
+            <div class="stat-label">Weight Used</div>
+            <div class="stat-value accent-blue">—</div>
+            <div class="stat-sub">of <span id="stat-capacity-display">—</span> kg</div>
+          </div>
+          <div class="stat-card" id="stat-items-selected">
+            <div class="stat-label">Items Selected</div>
+            <div class="stat-value accent-purple">—</div>
+            <div class="stat-sub">items chosen</div>
+          </div>
+          <div class="stat-card" id="stat-efficiency">
+            <div class="stat-label">Efficiency</div>
+            <div class="stat-value accent-orange">—</div>
+            <div class="stat-sub">% capacity used</div>
+          </div>
+        </div>
+
+        <!-- Weight Bar -->
+        <div class="card weight-bar-card" id="weight-bar-card" style="display:none">
+          <div class="card-header">
+            <span class="card-icon">⚖️</span>
+            <h2 class="card-title">Weight Utilization</h2>
+          </div>
+          <div class="weight-bar-wrapper">
+            <div class="weight-bar-track">
+              <div class="weight-bar-fill" id="weight-bar-fill"></div>
+              <div class="weight-bar-label" id="weight-bar-label"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Items -->
+        <div class="card selected-card" id="selected-card" style="display:none">
+          <div class="card-header">
+            <span class="card-icon">✅</span>
+            <h2 class="card-title">Selected Items</h2>
+          </div>
+          <div id="selected-list" class="selected-list"></div>
+        </div>
+
+        <!-- DP Table -->
+        <div class="card dp-card" id="dp-card" style="display:none">
+          <div class="card-header">
+            <span class="card-icon">🧮</span>
+            <h2 class="card-title">DP Table</h2>
+            <span class="card-hint">Rows = items, Cols = capacity</span>
+          </div>
+          <div class="dp-table-wrapper" id="dp-table-wrapper"></div>
+        </div>
+
+        <!-- Placeholder when not solved -->
+        <div class="placeholder-panel" id="placeholder-panel">
+          <div class="placeholder-art">
+            <div class="placeholder-knapsack">🎒</div>
+            <div class="placeholder-items">
+              <span style="animation-delay:0s">📱</span>
+              <span style="animation-delay:0.4s">💻</span>
+              <span style="animation-delay:0.8s">📷</span>
+              <span style="animation-delay:1.2s">👟</span>
+            </div>
+          </div>
+          <p class="placeholder-text">Add items and hit <strong>Solve Knapsack</strong> to see the optimal selection and DP table.</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <section class="how-it-works">
+      <h2 class="section-title">How Does 0/1 Knapsack Work?</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <h3>Build DP Table</h3>
+          <p>A 2D table <code>dp[i][w]</code> stores the max value achievable using the first <em>i</em> items with weight limit <em>w</em>.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <h3>Fill Bottom-Up</h3>
+          <p>For each item, decide: <strong>skip</strong> it (keep previous value) or <strong>take</strong> it (add its value + best of remaining weight).</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <h3>Backtrack Selection</h3>
+          <p>Trace back through the table from <code>dp[n][W]</code> to find exactly which items were chosen to achieve the optimal value.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">04</div>
+          <h3>0/1 Constraint</h3>
+          <p>Each item can either be taken (1) or left (0). You cannot take fractions — that's what makes it the <em>0/1</em> variant.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Built with ❤️ using pure HTML, CSS & JavaScript &mdash; 0/1 Knapsack DP Visualizer</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
